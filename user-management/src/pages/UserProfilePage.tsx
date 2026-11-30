@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './UserProfilePage.css';
 import { useLanguage } from '../i18n/LanguageContext';
-import { apiUrl } from '../api';
+import { fetchAsAdmin, loadAdminImage } from '../auth/session';
 
 type PaymentStatus = 'pending' | 'verified' | 'not_required';
 
@@ -45,13 +45,14 @@ function isApiUser(value: unknown): value is ApiUser {
 export default function UserProfilePage() {
 	const { t } = useLanguage();
 	const [users, setUsers] = useState<User[]>([]);
+	const [profilePictures, setProfilePictures] = useState<Record<string, string>>({});
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
 
 	useEffect(() => {
 		let active = true;
 
-		fetch(apiUrl('/api/users'))
+		fetchAsAdmin('/api/users')
 			.then((response) => {
 				if (!response.ok) throw new Error('Unable to load users.');
 				return response.json() as Promise<unknown>;
@@ -86,6 +87,36 @@ export default function UserProfilePage() {
 		};
 	}, []);
 
+	useEffect(() => {
+		let active = true;
+		const imageUrls: string[] = [];
+
+		Promise.all(users.filter((user) => user.hasProfilePicture).map(async (user) => {
+			const pictureUrl = await loadAdminImage(
+				`/api/users/${encodeURIComponent(String(user.id))}/profile-picture`,
+			);
+			if (pictureUrl) imageUrls.push(pictureUrl);
+			return [String(user.id), pictureUrl] as const;
+		}))
+			.then((entries) => {
+				if (active) {
+					setProfilePictures(Object.fromEntries(
+						entries.filter((entry): entry is readonly [string, string] => entry[1] !== null),
+					));
+				} else {
+					imageUrls.forEach((url) => URL.revokeObjectURL(url));
+				}
+			})
+			.catch((imageError: unknown) => {
+				if (active) console.error('Unable to load user profile pictures.', imageError);
+			});
+
+		return () => {
+			active = false;
+			imageUrls.forEach((url) => URL.revokeObjectURL(url));
+		};
+	}, [users]);
+
 	return (
 		<main className="users-page">
 			<header className="users-page-header">
@@ -104,7 +135,7 @@ export default function UserProfilePage() {
 			) : (
 				<ul className="users-card-list" aria-label={t('users')}>
 					{users.map((user) => {
-						const pictureUrl = apiUrl(`/api/users/${encodeURIComponent(String(user.id))}/profile-picture`);
+						const pictureUrl = profilePictures[String(user.id)];
 
 						return (
 							<li className="user-card" key={user.id}>
@@ -113,13 +144,10 @@ export default function UserProfilePage() {
 										<circle cx="12" cy="8" r="4" />
 										<path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
 									</svg>
-									{user.hasProfilePicture && (
+									{user.hasProfilePicture && pictureUrl && (
 										<img
 											src={pictureUrl}
 											alt={user.firstName}
-											onError={(event) => {
-												event.currentTarget.hidden = true;
-											}}
 										/>
 									)}
 								</div>

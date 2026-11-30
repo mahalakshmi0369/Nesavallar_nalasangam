@@ -11,6 +11,15 @@ const frontendOrigin = process.env.FRONTEND_ORIGIN;
 app.use(cors(frontendOrigin ? { origin: frontendOrigin } : undefined));
 app.use(express.json({ limit: '3mb' }));
 
+const adminMobileNumber = process.env.ADMIN_MOBILE_NUMBER?.trim() ?? '';
+const adminPassword = process.env.ADMIN_PASSWORD ?? '';
+const adminPasswordHashPromise = /^\d{10}$/.test(adminMobileNumber)
+  && adminPassword.length >= 12
+  && adminPassword.length <= 128
+  ? hashPassword(adminPassword)
+  : null;
+const sessionLifetimeMs = 12 * 60 * 60 * 1000;
+
 const userSummaryColumns = `
   id,
   first_name AS "firstName",
@@ -80,11 +89,74 @@ function verifyPassword(password: string, passwordHash: string): Promise<boolean
   });
 }
 
+function safeEqualText(first: string, second: string): boolean {
+  const firstHash = crypto.createHash('sha256').update(first).digest();
+  const secondHash = crypto.createHash('sha256').update(second).digest();
+  return crypto.timingSafeEqual(firstHash, secondHash);
+}
+
+function getBearerToken(req: express.Request): string | null {
+  const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.get('authorization') ?? '');
+  return match?.[1] ?? null;
+}
+
+type AuthSession = {
+  role: 'admin' | 'user';
+  userId: number | null;
+};
+
+async function findAuthSession(req: express.Request): Promise<AuthSession | null> {
+  const token = getBearerToken(req);
+  if (!token) return null;
+
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const result = await db.query<AuthSession>(`
+    SELECT role, user_id AS "userId"
+    FROM auth_sessions
+    WHERE token_hash = $1 AND expires_at > NOW()
+  `, [tokenHash]);
+  return result.rows[0] ?? null;
+}
+
+async function createAuthSession(role: AuthSession['role'], userId: number | null) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const expiresAt = new Date(Date.now() + sessionLifetimeMs);
+
+  await db.query('DELETE FROM auth_sessions WHERE expires_at <= NOW()');
+  await db.query(`
+    INSERT INTO auth_sessions (token_hash, role, user_id, expires_at)
+    VALUES ($1, $2, $3, $4)
+  `, [tokenHash, role, userId, expiresAt]);
+
+  return { token, expiresAt: expiresAt.toISOString() };
+}
+
+const requireAdmin: express.RequestHandler = async (req, res, next) => {
+  try {
+    const session = await findAuthSession(req);
+    if (session?.role !== 'admin') {
+      res.sendStatus(401);
+      return;
+    }
+
+    res.set('Cache-Control', 'no-store');
+    next();
+  } catch (error) {
+    console.error('Unable to verify admin session.', error);
+    res.status(500).json({ message: 'Unable to verify admin session. Please try again.' });
+  }
+};
+
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === 'object'
     && error !== null
     && 'code' in error
     && error.code === '23505';
+}
+
+if (!adminPasswordHashPromise) {
+  console.warn('Admin sign-in is disabled. Configure ADMIN_MOBILE_NUMBER and ADMIN_PASSWORD.');
 }
 
 // 2. GET endpoint to fetch all items
@@ -103,7 +175,58 @@ app.post('/api/items', async (req, res) => {
   res.json({ id: result.rows[0].id, name });
 });
 
-app.get('/api/users', async (_req, res) => {
+app.post('/api/admin/login', async (req, res) => {
+  if (!adminPasswordHashPromise) {
+    return res.status(503).json({
+      message: 'Admin sign-in is not configured. Set ADMIN_MOBILE_NUMBER and ADMIN_PASSWORD on the API service.',
+    });
+  }
+
+  const body: unknown = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({ message: 'Enter the admin mobile number and password.' });
+  }
+
+  const input = body as Record<string, unknown>;
+  const mobileNumber = typeof input.mobileNumber === 'string' ? input.mobileNumber.trim() : '';
+  const password = typeof input.password === 'string' ? input.password : '';
+
+  if (!/^\d{10}$/.test(mobileNumber) || password.length < 12 || password.length > 128) {
+    return res.status(401).json({ message: 'Mobile number or password is incorrect.' });
+  }
+
+  try {
+    const passwordHash = await adminPasswordHashPromise;
+    const mobileMatches = safeEqualText(mobileNumber, adminMobileNumber);
+    const passwordMatches = await verifyPassword(password, passwordHash);
+    if (!mobileMatches || !passwordMatches) {
+      return res.status(401).json({ message: 'Mobile number or password is incorrect.' });
+    }
+
+    const session = await createAuthSession('admin', null);
+    res.set('Cache-Control', 'no-store');
+    return res.json(session);
+  } catch (error) {
+    console.error('Unable to sign in as admin.', error);
+    return res.status(500).json({ message: 'Unable to sign in. Please try again.' });
+  }
+});
+
+app.post('/api/auth/logout', async (req, res) => {
+  const token = getBearerToken(req);
+  if (!token) return res.sendStatus(401);
+
+  try {
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const result = await db.query('DELETE FROM auth_sessions WHERE token_hash = $1', [tokenHash]);
+    return result.rowCount ? res.sendStatus(204) : res.sendStatus(401);
+  } catch (error) {
+    console.error('Unable to end session.', error);
+    return res.status(500).json({ message: 'Unable to end the session. Please try again.' });
+  }
+});
+
+app.get('/api/users', requireAdmin, async (_req, res) => {
   const result = await db.query(`
     SELECT ${userSummaryColumns}
     FROM users
@@ -113,7 +236,7 @@ app.get('/api/users', async (_req, res) => {
   res.json(result.rows);
 });
 
-app.get('/api/users/:id', async (req, res) => {
+app.get('/api/users/:id', requireAdmin, async (req, res) => {
   const userId = Number(req.params.id);
   if (!Number.isSafeInteger(userId) || userId < 1) {
     return res.sendStatus(404);
@@ -133,7 +256,7 @@ app.get('/api/users/:id', async (req, res) => {
   return res.json(user);
 });
 
-app.put('/api/users/:id', async (req, res) => {
+app.put('/api/users/:id', requireAdmin, async (req, res) => {
   const userId = Number(req.params.id);
   if (!Number.isSafeInteger(userId) || userId < 1) {
     return res.sendStatus(404);
@@ -221,6 +344,17 @@ app.get('/api/users/:id/profile-picture', async (req, res) => {
     return res.sendStatus(404);
   }
 
+  let session: AuthSession | null;
+  try {
+    session = await findAuthSession(req);
+  } catch (error) {
+    console.error('Unable to verify profile-picture session.', error);
+    return res.status(500).json({ message: 'Unable to load profile picture. Please try again.' });
+  }
+
+  if (!session) return res.sendStatus(401);
+  if (session.role !== 'admin' && session.userId !== userId) return res.sendStatus(403);
+
   const result = await db.query<{
     profilePicture: Buffer | null;
     profilePictureType: string | null;
@@ -238,7 +372,7 @@ app.get('/api/users/:id/profile-picture', async (req, res) => {
   }
 
   res.set('Content-Type', user.profilePictureType);
-  res.set('Cache-Control', 'private, max-age=3600');
+  res.set('Cache-Control', 'private, no-store');
   return res.send(user.profilePicture);
 });
 
@@ -405,8 +539,12 @@ app.post('/api/login', async (req, res) => {
       return res.status(403).json({ message: 'Registration is pending payment verification.' });
     }
 
+    const session = await createAuthSession('user', user.id);
+    res.set('Cache-Control', 'no-store');
     return res.json({
       message: `Welcome, ${user.firstName}.`,
+      token: session.token,
+      expiresAt: session.expiresAt,
       user: {
         id: user.id,
         firstName: user.firstName,

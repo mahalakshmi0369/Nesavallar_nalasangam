@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { apiUrl } from '../api';
+import { fetchAsAdmin, loadAdminImage } from '../auth/session';
 import { useLanguage } from '../i18n/LanguageContext';
 import { createUpiPaymentUrl } from '../payments/upi';
 import './UserDetailsPage.css';
@@ -55,6 +55,7 @@ export default function UserDetailsPage() {
 	const [mobileNumber, setMobileNumber] = useState('');
 	const [updateError, setUpdateError] = useState('');
 	const [updateSuccess, setUpdateSuccess] = useState(false);
+	const [profilePicture, setProfilePicture] = useState<{ userId: string; url: string } | null>(null);
 
 	useEffect(() => {
 		let active = true;
@@ -65,7 +66,7 @@ export default function UserDetailsPage() {
 			};
 		}
 
-		fetch(apiUrl(`/api/users/${encodeURIComponent(id)}`))
+		fetchAsAdmin(`/api/users/${encodeURIComponent(id)}`)
 			.then(async (response) => {
 				if (response.status === 404) {
 					if (active) setNotFound(true);
@@ -97,9 +98,35 @@ export default function UserDetailsPage() {
 		};
 	}, [id]);
 
-	const pictureUrl = user
-		? apiUrl(`/api/users/${encodeURIComponent(String(user.id))}/profile-picture`)
-		: '';
+	const userId = user ? String(user.id) : null;
+	const hasProfilePicture = Boolean(user?.hasProfilePicture);
+	const pictureUrl = userId && profilePicture?.userId === userId ? profilePicture.url : '';
+
+	useEffect(() => {
+		let active = true;
+		let imageUrl: string | null = null;
+
+		if (!userId || !hasProfilePicture) {
+			return () => {
+				active = false;
+			};
+		}
+
+		loadAdminImage(`/api/users/${encodeURIComponent(userId)}/profile-picture`)
+			.then((url) => {
+				imageUrl = url;
+				if (active && url) setProfilePicture({ userId, url });
+				else if (url) URL.revokeObjectURL(url);
+			})
+			.catch((imageError: unknown) => {
+				console.error('Unable to load user profile picture.', imageError);
+			});
+
+		return () => {
+			active = false;
+			if (imageUrl) URL.revokeObjectURL(imageUrl);
+		};
+	}, [userId, hasProfilePicture]);
 
 	async function handleUpdate(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -111,7 +138,7 @@ export default function UserDetailsPage() {
 		const formData = new FormData(event.currentTarget);
 
 		try {
-			const response = await fetch(apiUrl(`/api/users/${encodeURIComponent(id)}`), {
+			const response = await fetchAsAdmin(`/api/users/${encodeURIComponent(id)}`, {
 				method: 'PUT',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -169,13 +196,10 @@ export default function UserDetailsPage() {
 							<circle cx="12" cy="8" r="4" />
 							<path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
 						</svg>
-						{user.hasProfilePicture && (
+						{user.hasProfilePicture && pictureUrl && (
 							<img
 								src={pictureUrl}
 								alt={user.firstName}
-								onError={(event) => {
-									event.currentTarget.hidden = true;
-								}}
 							/>
 						)}
 					</div>

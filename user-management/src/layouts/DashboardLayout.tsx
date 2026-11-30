@@ -1,10 +1,11 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import LanguageSelect from '../components/LanguageSelect'
-import { clearCurrentUser, readCurrentUser } from '../auth/session'
+import { clearCurrentUser, clearAdminToken, readAdminToken, readCurrentUser, logoutSession } from '../auth/session'
 import { useLanguage } from '../i18n/LanguageContext'
 import './DashboardLayout.css'
 
 type DashboardIconName = 'dashboard' | 'about' | 'users' | 'profile' | 'logout' | 'menu'
+type DashboardMenuLink = { to: string; label: string; icon: DashboardIconName }
 
 function DashboardIcon({ name }: { name: DashboardIconName }) {
   return (
@@ -59,22 +60,33 @@ function DashboardIcon({ name }: { name: DashboardIconName }) {
 
 export default function DashboardLayout() {
   const { t } = useLanguage()
+  const isAdmin = Boolean(readAdminToken())
   const currentUser = readCurrentUser()
   const currentUserName = currentUser
     ? `${currentUser.firstName} ${currentUser.lastName}`.trim()
     : ''
 
-  const menuLinks = [
+  const allMenuLinks: DashboardMenuLink[] = [
     { to: '/dashboard', label: t('dashboard'), icon: 'dashboard' },
     { to: '/aboutus', label: t('aboutUs'), icon: 'about' },
     { to: '/users', label: t('users'), icon: 'users' },
     { to: '/profile', label: t('profile'), icon: 'profile' },
-  ] as const
+  ]
+  const menuLinks = allMenuLinks.filter(({ to }) => isAdmin ? to === '/users' : to !== '/users')
+  const homePath = isAdmin ? '/users' : '/dashboard'
+
+  function handleLogout() {
+    void logoutSession().catch((error: unknown) => {
+      console.error('Unable to end the server session.', error)
+      clearCurrentUser()
+      clearAdminToken()
+    })
+  }
 
   return (
     <div className="dashboard-layout">
       <aside className="dashboard-sidebar">
-        <Link className="dashboard-sidebar-brand" to="/dashboard">{t('brand')}</Link>
+        <Link className="dashboard-sidebar-brand" to={homePath}>{t('brand')}</Link>
         <nav className="dashboard-sidebar-nav" aria-label={t('dashboardNavigation')}>
           {menuLinks.map(({ to, label, icon }) => (
             <NavLink
@@ -88,7 +100,7 @@ export default function DashboardLayout() {
           ))}
         </nav>
         <div className="dashboard-sidebar-footer">
-          <Link className="dashboard-sidebar-logout" to="/login" onClick={clearCurrentUser}>
+          <Link className="dashboard-sidebar-logout" to={isAdmin ? '/admin/login' : '/login'} onClick={handleLogout}>
             <DashboardIcon name="logout" />
             <span>{t('logout')}</span>
           </Link>
@@ -96,7 +108,7 @@ export default function DashboardLayout() {
       </aside>
       <div className="dashboard-main">
         <header className="dashboard-header">
-          <Link className="dashboard-brand" to="/dashboard">{t('brand')}</Link>
+          <Link className="dashboard-brand" to={homePath}>{t('brand')}</Link>
           <div className="dashboard-header-actions">
             {currentUser && (
               <Link
@@ -131,9 +143,9 @@ export default function DashboardLayout() {
                 <div className="dashboard-mobile-actions">
                   <Link
                     className="dashboard-logout"
-                    to="/login"
+                    to={isAdmin ? '/admin/login' : '/login'}
                     onClick={(event) => {
-                      clearCurrentUser()
+                      handleLogout()
                       event.currentTarget.closest('details')?.removeAttribute('open')
                     }}
                   >

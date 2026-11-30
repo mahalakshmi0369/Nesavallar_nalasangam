@@ -43,6 +43,15 @@ async function initializeDatabase(): Promise<void> {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture_type TEXT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS amount_paise BIGINT;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'not_required';
+
+    CREATE TABLE IF NOT EXISTS auth_sessions (
+      token_hash TEXT PRIMARY KEY,
+      role TEXT NOT NULL CHECK (role IN ('admin', 'user')),
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CHECK ((role = 'admin' AND user_id IS NULL) OR (role = 'user' AND user_id IS NOT NULL))
+    );
   `);
 }
 

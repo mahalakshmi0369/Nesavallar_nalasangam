@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import LanguageSelect from '../components/LanguageSelect'
 import PasswordInput from '../components/PasswordInput'
-import { clearCurrentUser, isCurrentUser, saveCurrentUser } from '../auth/session'
+import { clearAdminToken, clearCurrentUser, isCurrentUser, isSessionToken, saveCurrentUser } from '../auth/session'
 import { apiUrl } from '../api'
 import { useLanguage } from '../i18n/LanguageContext'
 import './LoginPage.css'
@@ -20,6 +20,7 @@ export default function LoginPage() {
     setError(false)
     const formData = new FormData(event.currentTarget)
     clearCurrentUser()
+    clearAdminToken()
 
     try {
       const response = await fetch(apiUrl('/api/login'), {
@@ -36,13 +37,20 @@ export default function LoginPage() {
       }
       if (response.ok) {
         const data: unknown = await response.json()
-        if (!data || typeof data !== 'object' || !('user' in data) || !isCurrentUser(data.user)) {
+        if (
+          !data
+          || typeof data !== 'object'
+          || !('user' in data)
+          || !isCurrentUser(data.user)
+          || !('token' in data)
+          || !isSessionToken(data.token)
+        ) {
           setError(true)
           setMessage(t('loginProfileLoadError'))
           return
         }
 
-        saveCurrentUser(data.user)
+        saveCurrentUser(data.user, data.token)
         navigate('/dashboard')
       }
     } catch {
@@ -130,6 +138,7 @@ export default function LoginPage() {
           <p className="login-help">
             {t('noAccount')} <Link to="/register">{t('createOne')}</Link>
           </p>
+          <p className="login-help"><Link to="/admin/login">{t('adminLoginLink')}</Link></p>
         </div>
       </section>
     </main>
