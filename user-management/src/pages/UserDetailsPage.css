@@ -1,0 +1,219 @@
+.user-profile-page {
+	display: grid;
+	justify-items: start;
+	gap: 24px;
+}
+
+.user-profile-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #187d74;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.user-profile-back:hover {
+	color: #126b64;
+	text-decoration: underline;
+}
+
+.user-profile-card {
+	width: min(100%, 560px);
+	padding: clamp(20px, 4vw, 36px);
+	border: 1px solid #e6ebf1;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 4px 14px rgba(23, 35, 59, 0.04);
+	box-sizing: border-box;
+}
+
+.user-profile-card h1 {
+	margin: 0 0 24px;
+	color: #17233b;
+	font-size: 26px;
+}
+
+.user-profile-avatar {
+	position: relative;
+	display: grid;
+	width: 112px;
+	height: 112px;
+	place-items: center;
+	overflow: hidden;
+	margin: 0 auto 28px;
+	border-radius: 50%;
+	color: #258d7c;
+	background: #eaf5f2;
+}
+
+.user-profile-avatar svg {
+	width: 52px;
+	height: 52px;
+	fill: currentColor;
+}
+
+.user-profile-avatar img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.user-profile-details {
+	display: grid;
+	gap: 0;
+	margin: 0;
+}
+
+.user-profile-details div {
+	display: grid;
+	grid-template-columns: minmax(110px, 1fr) 2fr;
+	gap: 12px;
+	padding: 14px 0;
+	border-top: 1px solid #edf0f4;
+}
+
+.user-profile-details dt {
+	color: #8993a2;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.user-profile-details dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+	color: #35435a;
+	font-size: 14px;
+}
+
+.user-profile-form {
+	display: grid;
+	gap: 9px;
+}
+
+.user-profile-form label {
+	margin-top: 6px;
+	color: #35435a;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.user-profile-form input {
+	width: 100%;
+	height: 46px;
+	padding: 0 12px;
+	border: 1px solid #dce2e9;
+	border-radius: 8px;
+	color: #17233b;
+	background: #fff;
+	font: inherit;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+
+.user-profile-form input:focus {
+	border-color: #258d7c;
+	outline: 3px solid rgba(37, 141, 124, 0.12);
+}
+
+.user-profile-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+.user-profile-primary-button,
+.user-profile-secondary-button,
+.user-profile-payment-link {
+	display: inline-flex;
+	min-height: 42px;
+	align-items: center;
+	justify-content: center;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 7px;
+	cursor: pointer;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.user-profile-primary-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	color: #fff;
+	background: #187d74;
+}
+
+.user-edit-icon {
+	width: 16px;
+	height: 16px;
+	flex: 0 0 auto;
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+.user-profile-primary-button:hover:not(:disabled) {
+	background: #126b64;
+}
+
+.user-profile-secondary-button {
+	border: 1px solid #dce2e9;
+	color: #35435a;
+	background: #fff;
+}
+
+.user-profile-payment-link {
+	color: #fff;
+	background: #187d74;
+}
+
+.user-profile-payment-link:hover {
+	color: #fff;
+	background: #126b64;
+}
+
+.user-profile-primary-button:disabled,
+.user-profile-secondary-button:disabled {
+	cursor: wait;
+	opacity: 0.65;
+}
+
+.user-profile-primary-button:focus-visible,
+.user-profile-secondary-button:focus-visible,
+.user-profile-payment-link:focus-visible {
+	outline: 3px solid rgba(37, 141, 124, 0.35);
+	outline-offset: 3px;
+}
+
+.user-update-message {
+	margin: 10px 0 0;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.user-update-error {
+	color: #b42318;
+}
+
+.user-update-success {
+	color: #187d74;
+}
+
+@media (max-width: 480px) {
+	.user-profile-details div {
+		grid-template-columns: 1fr;
+		gap: 4px;
+	}
+}

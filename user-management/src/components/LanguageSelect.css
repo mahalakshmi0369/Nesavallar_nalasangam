@@ -1,0 +1,28 @@
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.language-selector-label {
+  white-space: nowrap;
+}
+
+.language-selector select {
+  min-height: 36px;
+  padding: 6px 30px 6px 10px;
+  border: 1px solid #d6dee8;
+  border-radius: 7px;
+  color: #26364b;
+  background-color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-selector select:focus-visible {
+  outline: 3px solid rgba(37, 141, 124, 0.3);
+  outline-offset: 2px;
+}

@@ -1,0 +1,133 @@
+.weaver-dashboard {
+	display: grid;
+	gap: 32px;
+}
+
+.weaver-dashboard-header {
+	max-width: 760px;
+}
+
+.dashboard-eyebrow {
+	margin: 0 0 8px;
+	color: #187d74;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 1.3px;
+	text-transform: uppercase;
+}
+
+.weaver-dashboard-header h1 {
+	margin: 0 0 10px;
+	color: #17233b;
+	font-size: 32px;
+	letter-spacing: -0.5px;
+}
+
+.weaver-dashboard-header > p:last-child,
+.scheme-section-heading > p {
+	margin: 0;
+	color: #59677a;
+	font-size: 15px;
+	line-height: 1.65;
+}
+
+.scheme-section {
+	display: grid;
+	gap: 18px;
+}
+
+.scheme-section-heading h2 {
+	margin: 0 0 6px;
+	color: #173b35;
+	font-size: 23px;
+}
+
+.weaver-scheme-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.weaver-scheme-card {
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid #e1e9e7;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 4px 14px rgba(23, 35, 59, 0.045);
+}
+
+.weaver-scheme-image {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 7;
+	object-fit: cover;
+	background: #edf5f2;
+}
+
+.weaver-scheme-content {
+	padding: 20px;
+}
+
+.weaver-scheme-label {
+	display: inline-block;
+	margin-bottom: 8px;
+	color: #187d74;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.8px;
+	text-transform: uppercase;
+}
+
+.weaver-scheme-content h3 {
+	margin: 0 0 14px;
+	color: #17233b;
+	font-size: 18px;
+	line-height: 1.4;
+}
+
+.weaver-scheme-content h4 {
+	margin: 0 0 5px;
+	color: #35435a;
+	font-size: 13px;
+}
+
+.weaver-scheme-content p {
+	margin: 0;
+	color: #59677a;
+	font-size: 14px;
+	line-height: 1.65;
+}
+
+.scheme-disclaimer {
+	margin: 0;
+	padding: 14px 16px;
+	border-radius: 8px;
+	color: #59677a;
+	background: #f3f8f6;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.scheme-disclaimer a {
+	color: #176f65;
+	font-weight: 650;
+}
+
+.scheme-disclaimer a:focus-visible {
+	outline: 3px solid rgba(37, 141, 124, 0.35);
+	outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+	.weaver-scheme-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.weaver-scheme-image {
+		aspect-ratio: 16 / 8;
+	}
+}

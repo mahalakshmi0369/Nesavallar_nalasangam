@@ -1,0 +1,12 @@
+/server/node_modules/
+/server/database.sqlite
+/server/database.sqlite-shm
+/server/database.sqlite-wal
+/server/.env
+/server/.env.*
+!/server/.env.example
+/user-management/node_modules/
+/user-management/dist/
+/user-management/.env
+/user-management/.env.*
+!/user-management/.env.example

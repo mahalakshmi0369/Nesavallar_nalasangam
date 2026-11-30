@@ -1,0 +1,223 @@
+#root:has(.registration-form) {
+  width: 100%;
+  border-inline: 0;
+  text-align: left;
+}
+
+.registration-form {
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.registration-form input {
+  margin-bottom: 5px;
+}
+
+.registration-form input[type="date"] {
+  color: #526276;
+}
+
+.registration-required-indicator {
+  color: #b42318;
+}
+
+.registration-amount-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.registration-form .registration-amount-control input[type="hidden"] {
+  display: none;
+}
+
+.registration-form .registration-amount-control .registration-amount-display {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: #526276;
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+
+
+
+.registration-form input[type="file"] {
+  height: auto;
+  min-height: 50px;
+  padding: 8px;
+}
+
+.registration-picture-help {
+  margin: -4px 0 4px;
+  color: #7b8798;
+  font-size: 12px;
+}
+
+.registration-picture-preview {
+  width: 88px;
+  height: 88px;
+  border: 2px solid #e3e8ef;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.registration-form .login-submit {
+  margin-top: 8px;
+}
+
+.registration-form .login-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.registration-error {
+  color: #b42318;
+}
+
+.registration-success {
+  color: #187d74;
+}
+
+.registration-payment-pending {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #d5ebe4;
+  border-radius: 9px;
+  color: #35435a;
+  background: #f3faf7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.registration-payment-pending p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.registration-other-payment-apps {
+  display: inline-flex;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #187d74;
+  border-radius: 7px;
+  color: #187d74;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.registration-payment-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.registration-other-payment-apps:hover {
+  color: #fff;
+  background: #126b64;
+}
+
+.registration-payment-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid #dce2e9;
+  border-radius: 14px;
+  color: #35435a;
+  box-shadow: 0 20px 60px rgba(23, 35, 59, 0.24);
+  box-sizing: border-box;
+}
+
+.registration-payment-dialog[open] {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+.registration-payment-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.48);
+}
+
+.registration-payment-dialog h3,
+.registration-payment-dialog p {
+  margin: 0;
+}
+
+.registration-payment-dialog h3 {
+  color: #17233b;
+  font-size: 20px;
+}
+
+.registration-payment-apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.registration-payment-app,
+.registration-payment-cancel {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid #187d74;
+  border-radius: 8px;
+  color: #187d74;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.registration-payment-app:hover,
+.registration-payment-cancel:hover {
+  color: #fff;
+  background: #126b64;
+}
+
+.registration-payment-cancel {
+  justify-self: end;
+  min-width: 90px;
+  border-color: #dce2e9;
+  color: #526276;
+}
+
+.login-help a {
+  color: #258d7c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-help a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .registration-page {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .registration-form {
+    margin-top: 22px;
+  }
+}

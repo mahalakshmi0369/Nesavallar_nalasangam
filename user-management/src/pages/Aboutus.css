@@ -1,0 +1,148 @@
+.about-page {
+  display: grid;
+  gap: 36px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.about-intro {
+  max-width: 720px;
+}
+
+.about-eyebrow {
+  margin-bottom: 10px;
+  color: #176f65;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.about-intro h1 {
+  margin: 0 0 18px;
+  color: #173b35;
+  font-size: clamp(32px, 5vw, 46px);
+  letter-spacing: -1.2px;
+  line-height: 1.12;
+}
+
+.about-intro > p:not(.about-eyebrow) {
+  margin-top: 12px;
+  color: #59677a;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.about-video-section {
+  display: grid;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #dcebe6;
+  border-radius: 14px;
+  background: #f3f8f6;
+}
+
+.about-video-copy {
+  max-width: 700px;
+}
+
+.about-video-copy h2 {
+  margin: 0 0 12px;
+  color: #173b35;
+  font-size: 25px;
+  line-height: 1.25;
+}
+
+.about-video-copy > p:last-child {
+  color: #59677a;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.about-video-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(200px, 0.8fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.about-video {
+  min-width: 0;
+  margin: 0;
+}
+
+.about-video-frame {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #17233b;
+  box-shadow: 0 10px 24px rgba(23, 59, 53, 0.12);
+}
+
+.about-video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.about-video-credit {
+  margin-top: 10px;
+  color: #59677a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.about-video-credit a {
+  color: #176f65;
+  font-weight: 600;
+}
+
+.about-video-credit a:focus-visible {
+  outline: 3px solid rgba(37, 141, 124, 0.35);
+  outline-offset: 3px;
+}
+
+.about-video-choices {
+  display: grid;
+  gap: 10px;
+}
+
+.about-video-choice {
+  padding: 14px 16px;
+  border: 1px solid #dce5e2;
+  border-radius: 9px;
+  color: #35435a;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.about-video-choice:hover,
+.about-video-choice.active {
+  border-color: #9dcfc0;
+  color: #176f65;
+  background: #eaf5f2;
+}
+
+.about-video-choice:focus-visible {
+  outline: 3px solid rgba(37, 141, 124, 0.35);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .about-video-player {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-video-choice {
+    transition: none;
+  }
+}
