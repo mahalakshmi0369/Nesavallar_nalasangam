@@ -23,7 +23,7 @@ Set these environment variables:
 - `ADMIN_MOBILE_NUMBER`: the 10-digit mobile number used for the administrator sign-in.
 - `ADMIN_PASSWORD`: a private password of at least 8 characters. Configure it as a secret; do not commit it.
 
-The backend creates the required tables when it starts. Admin credentials are supplied through the backend environment, and admin sessions expire after 12 hours. The admin signs in at `/admin/login`; the users list, user details, updates, and profile pictures require an authenticated session. No disk needs to be attached to the backend for database persistence; PostgreSQL is hosted separately. The `DATABASE_PATH` setting and SQLite disk setup are no longer used.
+The backend creates the required tables when it starts. Admin credentials are supplied through the backend environment, and admin sessions expire after 12 hours. The admin signs in at `/admin/login`; the users list, user details, payment verification, updates, and profile pictures require an authenticated session. No disk needs to be attached to the backend for database persistence; PostgreSQL is hosted separately. The `DATABASE_PATH` setting and SQLite disk setup are no longer used.
 
 The API listens on the host-provided `PORT` and falls back to port `5000` for local development.
 

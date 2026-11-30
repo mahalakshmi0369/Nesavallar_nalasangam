@@ -256,6 +256,36 @@ app.get('/api/users/:id', requireAdmin, async (req, res) => {
   return res.json(user);
 });
 
+app.post('/api/users/:id/accept-payment', requireAdmin, async (req, res) => {
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) {
+    return res.sendStatus(404);
+  }
+
+  try {
+    const result = await db.query(`
+      UPDATE users
+      SET payment_status = 'verified'
+      WHERE id = $1 AND payment_status = 'pending'
+      RETURNING ${userSummaryColumns}
+    `, [userId]);
+
+    if (result.rowCount === 0) {
+      const existingUser = await db.query('SELECT id FROM users WHERE id = $1', [userId]);
+      if (existingUser.rowCount === 0) {
+        return res.sendStatus(404);
+      }
+
+      return res.status(409).json({ message: 'This payment is no longer pending.' });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (error) {
+    console.error('Unable to accept user payment.', error);
+    return res.status(500).json({ message: 'Unable to accept payment. Please try again.' });
+  }
+});
+
 app.put('/api/users/:id', requireAdmin, async (req, res) => {
   const userId = Number(req.params.id);
   if (!Number.isSafeInteger(userId) || userId < 1) {

@@ -52,9 +52,11 @@ export default function UserDetailsPage() {
 	const [notFound, setNotFound] = useState(false);
 	const [editing, setEditing] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [acceptingPayment, setAcceptingPayment] = useState(false);
 	const [mobileNumber, setMobileNumber] = useState('');
 	const [updateError, setUpdateError] = useState('');
 	const [updateSuccess, setUpdateSuccess] = useState(false);
+	const [paymentAcceptError, setPaymentAcceptError] = useState('');
 	const [profilePicture, setProfilePicture] = useState<{ userId: string; url: string } | null>(null);
 
 	useEffect(() => {
@@ -171,6 +173,34 @@ export default function UserDetailsPage() {
 			setUpdateError(t('userUpdateError'));
 		} finally {
 			setSaving(false);
+		}
+	}
+
+	async function handleAcceptPayment() {
+		if (!id || !user || user.paymentStatus !== 'pending') return;
+
+		setAcceptingPayment(true);
+		setPaymentAcceptError('');
+
+		try {
+			const response = await fetchAsAdmin(`/api/users/${encodeURIComponent(id)}/accept-payment`, {
+				method: 'POST',
+			});
+			if (!response.ok) {
+				setPaymentAcceptError(t('paymentAcceptError'));
+				return;
+			}
+
+			const data: unknown = await response.json();
+			if (!isApiUser(data)) throw new Error('Invalid payment acceptance response.');
+			setUser({
+				...data,
+				hasProfilePicture: Boolean(data.hasProfilePicture),
+			});
+		} catch {
+			setPaymentAcceptError(t('paymentAcceptError'));
+		} finally {
+			setAcceptingPayment(false);
 		}
 	}
 
@@ -318,7 +348,20 @@ export default function UserDetailsPage() {
 							{updateSuccess && (
 								<p className="user-update-message user-update-success" role="status">{t('userUpdateSuccess')}</p>
 							)}
+							{paymentAcceptError && (
+								<p className="user-update-message user-update-error" role="alert">{paymentAcceptError}</p>
+							)}
 							<div className="user-profile-actions">
+								{user.paymentStatus === 'pending' && (
+									<button
+										className="user-profile-primary-button"
+										type="button"
+										disabled={acceptingPayment}
+										onClick={handleAcceptPayment}
+									>
+										{acceptingPayment ? t('acceptingPayment') : t('acceptPayment')}
+									</button>
+								)}
 								{user.paymentStatus === 'pending' && user.amountPaise !== null && user.amountPaise > 0 && (
 									<>
 										<a
