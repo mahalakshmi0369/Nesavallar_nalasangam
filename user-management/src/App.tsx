@@ -1,6 +1,5 @@
 import './App.css'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import MainLayout from './layouts/MainLayout'
 import Users from './pages/UserProfilePage'
 import Dashboard from './pages/Dashboard'
 import Aboutus from './pages/Aboutus'
@@ -18,7 +17,7 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegistrationPage />} />
-          <Route path="/" element={<MainLayout />} />
+          <Route path="/" element={<LoginPage />} />
           <Route element={<DashboardLayout />}>
             <Route path="/users" element={<Users />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />

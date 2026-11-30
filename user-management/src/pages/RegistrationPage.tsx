@@ -134,8 +134,8 @@ export default function RegistrationPage() {
     <main className="login-page registration-page">
       <section className="login-visual" aria-label="Welcome">
         <div className="login-brand">
-          <span className="login-brand-mark" aria-hidden="true">U</span>
-          <span>Unity</span>
+          <span className="login-brand-mark" aria-hidden="true">N</span>
+          <span>Nesavallar Nalasangam</span>
         </div>
         <div className="login-welcome">
           <span className="login-eyebrow">{t('registrationEyebrow')}</span>
@@ -155,8 +155,8 @@ export default function RegistrationPage() {
         <div className="login-form-wrap">
           <div className="login-mobile-header">
             <div className="login-mobile-brand">
-              <span className="login-brand-mark" aria-hidden="true">U</span>
-              <span>Unity</span>
+              <span className="login-brand-mark" aria-hidden="true">N</span>
+              <span>Nesavallar Nalasangam</span>
             </div>
             <LanguageSelect />
           </div>

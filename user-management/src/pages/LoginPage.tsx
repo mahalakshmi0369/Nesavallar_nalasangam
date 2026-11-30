@@ -55,8 +55,8 @@ export default function LoginPage() {
     <main className="login-page">
       <section className="login-visual" aria-label="Welcome">
         <div className="login-brand">
-          <span className="login-brand-mark" aria-hidden="true">U</span>
-          <span>Unity</span>
+          <span className="login-brand-mark" aria-hidden="true">N</span>
+          <span>Nesavallar Nalasangam</span>
         </div>
         <div className="login-welcome">
           <span className="login-eyebrow">{t('loginEyebrow')}</span>
@@ -76,8 +76,8 @@ export default function LoginPage() {
         <div className="login-form-wrap">
           <div className="login-mobile-header">
             <div className="login-mobile-brand">
-              <span className="login-brand-mark" aria-hidden="true">U</span>
-              <span>Unity</span>
+              <span className="login-brand-mark" aria-hidden="true">N</span>
+              <span>Nesavallar Nalasangam</span>
             </div>
             <LanguageSelect />
           </div>
