@@ -112,6 +112,39 @@
 	font-size: 14px;
 }
 
+.user-payment-status {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 12px 0 0;
+	color: #59677a;
+	font-size: 13px;
+}
+
+.user-payment-status strong {
+	padding: 4px 8px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 650;
+}
+
+.user-payment-status--pending strong {
+	color: #855b00;
+	background: #fff3cd;
+}
+
+.user-payment-status--verified strong {
+	color: #17663b;
+	background: #e6f4ea;
+}
+
+.user-payment-status--not_required strong {
+	color: #475467;
+	background: #f2f4f7;
+}
+
 .user-details-link {
 	display: inline-flex;
 	min-height: 40px;

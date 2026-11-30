@@ -136,6 +136,12 @@ export default function UserProfilePage() {
 				<ul className="users-card-list" aria-label={t('users')}>
 					{users.map((user) => {
 						const pictureUrl = profilePictures[String(user.id)];
+						const fullName = `${user.firstName} ${user.lastName}`.trim();
+						const paymentStatusLabel = user.paymentStatus === 'pending'
+							? t('paymentPendingStatus')
+							: user.paymentStatus === 'verified'
+								? t('paymentVerifiedStatus')
+								: t('paymentNotRequiredStatus');
 
 						return (
 							<li className="user-card" key={user.id}>
@@ -147,13 +153,17 @@ export default function UserProfilePage() {
 									{user.hasProfilePicture && pictureUrl && (
 										<img
 											src={pictureUrl}
-											alt={user.firstName}
+											alt={fullName}
 										/>
 									)}
 								</div>
 								<div className="user-card-content">
-									<h2>{user.firstName}</h2>
+									<h2>{fullName}</h2>
 									<p className="user-mobile">{user.mobileNumber}</p>
+									<p className={`user-payment-status user-payment-status--${user.paymentStatus}`}>
+										<span>{t('paymentStatus')}:</span>
+										<strong>{paymentStatusLabel}</strong>
+									</p>
 								</div>
 								<Link className="user-details-link" to={`/users/${encodeURIComponent(String(user.id))}`}>
 									{t('viewDetails')}
