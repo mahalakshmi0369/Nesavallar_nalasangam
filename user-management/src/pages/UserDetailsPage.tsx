@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchAsAdmin, loadAdminImage } from '../auth/session';
 import { useLanguage } from '../i18n/LanguageContext';
-import { createUpiPaymentUrl } from '../payments/upi';
 import './UserDetailsPage.css';
 
 type PaymentStatus = 'pending' | 'verified' | 'not_required';
@@ -361,22 +360,6 @@ export default function UserDetailsPage() {
 									>
 										{acceptingPayment ? t('acceptingPayment') : t('acceptPayment')}
 									</button>
-								)}
-								{user.paymentStatus === 'pending' && user.amountPaise !== null && user.amountPaise > 0 && (
-									<>
-										<a
-											className="user-profile-payment-link"
-											href={createUpiPaymentUrl(user.amountPaise, user.id, 'gpay')}
-										>
-											{t('gpay')}
-										</a>
-										<a
-											className="user-profile-payment-link"
-											href={createUpiPaymentUrl(user.amountPaise, user.id, 'phonepe')}
-										>
-											{t('phonePe')}
-										</a>
-									</>
 								)}
 								<button
 									className="user-profile-primary-button"

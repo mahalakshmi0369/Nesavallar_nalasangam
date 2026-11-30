@@ -128,8 +128,7 @@
 }
 
 .user-profile-primary-button,
-.user-profile-secondary-button,
-.user-profile-payment-link {
+.user-profile-secondary-button {
 	display: inline-flex;
 	min-height: 42px;
 	align-items: center;
@@ -174,16 +173,6 @@
 	background: #fff;
 }
 
-.user-profile-payment-link {
-	color: #fff;
-	background: #187d74;
-}
-
-.user-profile-payment-link:hover {
-	color: #fff;
-	background: #126b64;
-}
-
 .user-profile-primary-button:disabled,
 .user-profile-secondary-button:disabled {
 	cursor: wait;
@@ -191,8 +180,7 @@
 }
 
 .user-profile-primary-button:focus-visible,
-.user-profile-secondary-button:focus-visible,
-.user-profile-payment-link:focus-visible {
+.user-profile-secondary-button:focus-visible {
 	outline: 3px solid rgba(37, 141, 124, 0.35);
 	outline-offset: 3px;
 }
