@@ -110,7 +110,7 @@ export default function AdminLoginPage() {
               id="admin-password"
               name="password"
               autoComplete="current-password"
-              minLength={12}
+              minLength={8}
               maxLength={128}
               placeholder={t('passwordPlaceholder')}
               required

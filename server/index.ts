@@ -14,7 +14,7 @@ app.use(express.json({ limit: '3mb' }));
 const adminMobileNumber = process.env.ADMIN_MOBILE_NUMBER?.trim() ?? '';
 const adminPassword = process.env.ADMIN_PASSWORD ?? '';
 const adminPasswordHashPromise = /^\d{10}$/.test(adminMobileNumber)
-  && adminPassword.length >= 12
+  && adminPassword.length >= 8
   && adminPassword.length <= 128
   ? hashPassword(adminPassword)
   : null;
@@ -191,7 +191,7 @@ app.post('/api/admin/login', async (req, res) => {
   const mobileNumber = typeof input.mobileNumber === 'string' ? input.mobileNumber.trim() : '';
   const password = typeof input.password === 'string' ? input.password : '';
 
-  if (!/^\d{10}$/.test(mobileNumber) || password.length < 12 || password.length > 128) {
+  if (!/^\d{10}$/.test(mobileNumber) || password.length < 8 || password.length > 128) {
     return res.status(401).json({ message: 'Mobile number or password is incorrect.' });
   }
 
